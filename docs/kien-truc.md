@@ -80,4 +80,7 @@ chọn khi trùng tên, giới hạn danh sách skill. Kèm địa chỉ tài li
 | `pnpm check` | Kiểu, lint, kiểm thử nhỏ của giao diện |
 | `pnpm e2e` | Giao diện với lõi thật trên máy giả; Chromium, WebKit, bề ngang điện thoại, trợ năng |
 
+GitHub chạy các lệnh trên cho macOS và Windows mỗi khi đẩy mã (`.github/workflows/check.yml`), rồi cài và mở
+thử bộ cài Windows (`.github/try-installed-app.ps1`). Ảnh chụp và bộ cài nằm ở mục Artifacts của lượt chạy.
+
 `node e2e/show.ts 4418` trong `apps/desktop` mở một máy giả để xem tay, không đụng skill thật.

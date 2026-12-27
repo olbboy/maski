@@ -28,11 +28,22 @@ foreach ($n in 1..60) {
 }
 Start-Sleep 3
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -Namespace Native -Name Window -MemberDefinition @"
+[StructLayout(LayoutKind.Sequential)] public struct Box { public int Left, Top, Right, Bottom; }
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Box box);
+"@
+$box = New-Object Native.Window+Box
+[void][Native.Window]::GetWindowRect($run.MainWindowHandle, [ref]$box)
+$free = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
 [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
 $image.Save((Join-Path (Get-Location) $Picture))
 
-"window: '$($run.MainWindowTitle)', files scanned: $found, program: $($app.Name)"
+"window: '$($run.MainWindowTitle)' $($box.Left),$($box.Top) to $($box.Right),$($box.Bottom) in $($free.Right)x$($free.Bottom), files scanned: $found, program: $($app.Name)"
 Stop-Process $run
 if ($found -eq 0) { throw "the app opened but scanned nothing" }
+# Windows counts an invisible border of a few pixels as part of the window.
+if ($box.Bottom -gt $free.Bottom + 12 -or $box.Right -gt $free.Right + 12 -or $box.Left -lt -12 -or $box.Top -lt -12) {
+  throw "part of the window is outside the screen"
+}
