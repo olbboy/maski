@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+target/
+.build/
+.swiftpm/
+*.log
+test-results/
+playwright-report/
+dist/
+
+/apps/desktop/src-tauri/gen/
+
+# Kept on this machine only: research, agent logs, lists of installed skills, and the old Swift version.
+/plans/
+/legacy/

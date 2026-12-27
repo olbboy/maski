@@ -1,0 +1,35 @@
+[package]
+name = "maski-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Skill releases, test records and guarded deployments. No UI or Tauri dependency."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+ts-rs.workspace = true
+serde_yaml_ng = "0.10"
+sha2 = "0.11"
+rusqlite = { version = "0.44", features = ["bundled"] }
+walkdir = "3"
+rayon = "1"
+regex = "1"
+similar = "3"
+diffy = "0.5"
+time = { version = "0.3", features = ["formatting", "parsing", "macros"] }
+uuid = { version = "1", features = ["v7"] }
+unicode-normalization = "0.1"
+quick-xml = "0.43"
+dirs = "7"
+parking_lot = "0.12"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+junction = "1"
+
+[dev-dependencies]
+tempfile = "3"

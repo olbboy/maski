@@ -1,0 +1,20 @@
+[package]
+name = "maski-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "maski"
+path = "src/main.rs"
+
+[features]
+# Lets a browser drive the real core during development and in end-to-end tests. Never shipped.
+dev-server = ["dep:tiny_http"]
+
+[dependencies]
+maski-core = { path = "../maski-core" }
+serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }
+tiny_http = { version = "0.12", optional = true }

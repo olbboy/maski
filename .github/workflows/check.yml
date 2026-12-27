@@ -1,0 +1,53 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      # Fixtures compare exact bytes, so Git must not change line endings.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      # The same version as on the development machine, so lints and formatting agree.
+      - run: rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt
+      - run: rustup default 1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: cargo fmt --all --check
+      - run: cargo test --workspace --exclude maski-desktop
+      - run: pnpm check
+      # The browser tests stand on fake agents written as shell scripts, so they run on macOS.
+      - if: runner.os == 'macOS'
+        run: |
+          pnpm --filter @maski/desktop exec playwright install chromium webkit
+          cargo build -p maski-cli --features dev-server
+          pnpm e2e
+      - run: pnpm --filter @maski/desktop tauri build
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maski-${{ matrix.os }}
+          path: |
+            target/release/bundle/dmg/*.dmg
+            target/release/bundle/nsis/*.exe

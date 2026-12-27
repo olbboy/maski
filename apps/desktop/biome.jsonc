@@ -1,0 +1,22 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": { "includes": ["src/**", "e2e/**", "*.ts", "!src/bindings", "!src/components/ui"] },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "formatter": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      // The board only draws the rows in view, so it uses table roles on divs. Scrolling areas take
+      // focus on purpose, or the keyboard could not scroll them. axe checks both on the real page.
+      "a11y": {
+        "useSemanticElements": "off",
+        "useFocusableInteractive": "off",
+        "noNoninteractiveTabindex": "off",
+        "noLabelWithoutControl": { "level": "error", "options": { "inputComponents": ["Checkbox", "Switch"] } }
+      },
+      // Reduced motion and the iOS field size must win over every component.
+      "complexity": { "noImportantStyles": "off" }
+    }
+  }
+}

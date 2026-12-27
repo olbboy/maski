@@ -1,0 +1,13 @@
+{
+  "name": "maski",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "core": "cargo run -p maski-cli --features dev-server -- serve",
+    "dev": "pnpm --filter @maski/desktop dev",
+    "check": "pnpm --filter @maski/desktop run \"/^(typecheck|lint|test)$/\"",
+    "e2e": "pnpm --filter @maski/desktop e2e",
+    "app": "pnpm --filter @maski/desktop tauri dev",
+    "package": "pnpm --filter @maski/desktop tauri build"
+  }
+}
