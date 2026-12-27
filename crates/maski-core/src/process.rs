@@ -2,7 +2,7 @@
 use crate::agents::Env;
 use crate::error::{Error, Result};
 use parking_lot::Mutex;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
@@ -23,8 +23,22 @@ pub fn which(env: &Env, name: &str) -> Option<PathBuf> {
     std::env::split_paths(path).flat_map(|d| names.iter().map(move |n| d.join(n))).find(|p| p.is_file())
 }
 
-/// Output is read on separate threads, so a chatty program cannot block on a full pipe.
+/// A script that Windows hands to `cmd.exe`, which stops reading an argument at the first line break.
+pub fn is_batch(program: &Path) -> bool {
+    program.extension().is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"))
+}
+
 pub fn run(cmd: &mut Command, limit: Duration, cancel: Option<&AtomicBool>) -> Result<Output> {
+    run_with(cmd, None, limit, cancel)
+}
+
+/// Output is read on separate threads, so a chatty program cannot block on a full pipe.
+pub fn run_with(
+    cmd: &mut Command,
+    input: Option<String>,
+    limit: Duration,
+    cancel: Option<&AtomicBool>,
+) -> Result<Output> {
     let name = Path::new(cmd.get_program()).file_name().unwrap_or_default().to_string_lossy().to_string();
     #[cfg(unix)]
     {
@@ -38,8 +52,13 @@ pub fn run(cmd: &mut Command, limit: Duration, cancel: Option<&AtomicBool>) -> R
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    cmd.stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() });
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|e| Error::new("process.notStarted", format!("{name}: {e}")))?;
+    if let Some((mut pipe, text)) = child.stdin.take().zip(input) {
+        // Dropping the pipe at the end tells the program that nothing more is coming.
+        std::thread::spawn(move || pipe.write_all(text.as_bytes()));
+    }
     let out = collect(child.stdout.take().expect("piped"));
     let err = collect(child.stderr.take().expect("piped"));
     let start = Instant::now();

@@ -315,7 +315,9 @@ pub(crate) const MOVED: &[(&str, &str)] = &[
 
 impl Env {
     pub fn from_system() -> Option<Self> {
-        Some(Self { home: dirs::home_dir()?, vars: std::env::vars().collect() })
+        // `vars` would stop the app on a single value that is not proper text.
+        let vars = std::env::vars_os().filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)));
+        Some(Self { home: dirs::home_dir()?, vars: vars.collect() })
     }
 
     /// Resolves a `~/…` contract path, honouring the relocation variables agents support.

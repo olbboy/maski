@@ -81,43 +81,41 @@ pub struct NewTrial {
 
 static RUNNING: LazyLock<Mutex<std::collections::HashMap<String, Arc<AtomicBool>>>> = LazyLock::new(Mutex::default);
 
-/// Non-interactive form of each agent's command. None of these skips a permission check.
-fn command(agent: &str, program: &Path, prompt: &str, model: Option<&str>) -> Result<Command> {
+/// Non-interactive form of each agent's command, and the text to send on its standard input.
+/// None of these skips a permission check.
+fn command(agent: &str, program: &Path, prompt: &str, model: Option<&str>) -> Result<(Command, Option<String>)> {
+    let batch = process::is_batch(program);
+    let by_input = batch && matches!(agent, "claude" | "codex");
+    if batch && !by_input && prompt.contains(['\n', '\r']) {
+        return Err(Error::new("trial.oneLineOnly", agent));
+    }
     let mut c = Command::new(program);
-    let model_flag = |c: &mut Command| {
-        if let Some(m) = model {
-            c.args(["--model", m]);
-        }
+    let before: &[&str] = match agent {
+        "claude" => &["-p", "--no-session-persistence"],
+        "codex" => &["exec", "--skip-git-repo-check", "--ephemeral", "--color", "never"],
+        // Trusts only the temporary folder created for this trial.
+        "cursor" => &["-p", "--trust", "--output-format", "text"],
+        "opencode" => &["run"],
+        "grok" | "antigravity" | "gemini" | "copilot" => &[],
+        _ => return Err(Error::new("trial.agentNotSupported", agent)),
     };
+    c.args(before);
+    if let Some(m) = model {
+        c.args(["--model", m]);
+    }
     match agent {
-        "claude" => {
-            c.args(["-p", "--no-session-persistence"]);
-            model_flag(&mut c);
-            c.args(["--", prompt]);
-        }
-        "codex" => {
-            c.args(["exec", "--skip-git-repo-check", "--ephemeral", "--color", "never"]);
-            model_flag(&mut c);
-            c.args(["--", prompt]);
-        }
-        "cursor" => {
-            // Trusts only the temporary folder created for this trial.
-            c.args(["-p", "--trust", "--output-format", "text"]);
-            model_flag(&mut c);
-            c.args(["--", prompt]);
-        }
-        "opencode" => {
-            c.arg("run");
-            model_flag(&mut c);
-            c.args(["--", prompt]);
+        "claude" if by_input => {}
+        "codex" if by_input => {
+            c.arg("-");
         }
         "grok" | "antigravity" | "gemini" | "copilot" => {
-            model_flag(&mut c);
             c.args(["-p", prompt]);
         }
-        _ => return Err(Error::new("trial.agentNotSupported", agent)),
+        _ => {
+            c.args(["--", prompt]);
+        }
     }
-    Ok(c)
+    Ok((c, by_input.then(|| prompt.to_string())))
 }
 
 impl Maski {
@@ -227,10 +225,15 @@ impl Maski {
         let mut arm = trial.arms[n].clone();
         let folder = PathBuf::from(&arm.folder);
         let start = Instant::now();
-        let result = command(&trial.agent, program, &trial.prompt, trial.model.as_deref()).and_then(|mut c| {
-            c.current_dir(&folder).env_clear().envs(&self.env.vars).env("HOME", &self.env.home).env("NO_COLOR", "1");
-            process::run(&mut c, LIMIT, Some(cancel))
-        });
+        let result =
+            command(&trial.agent, program, &trial.prompt, trial.model.as_deref()).and_then(|(mut c, input)| {
+                c.current_dir(&folder)
+                    .env_clear()
+                    .envs(&self.env.vars)
+                    .env("HOME", &self.env.home)
+                    .env("NO_COLOR", "1");
+                process::run_with(&mut c, input, LIMIT, Some(cancel))
+            });
         arm.seconds = Some((start.elapsed().as_secs_f64() * 10.0).round() / 10.0);
         match result {
             Ok(o) => {
@@ -352,4 +355,28 @@ fn rename_skill(file: &Path, alias: &str) -> Result<()> {
     static NAME: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"(?m)^name:.*$").expect("static"));
     let new = NAME.replacen(&text, 1, format!("name: {alias}").as_str());
     std::fs::write(file, new.as_bytes()).at(file)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sent(agent: &str, program: &str) -> Result<(Vec<String>, Option<String>)> {
+        let (c, input) = command(agent, Path::new(program), "one\ntwo", Some("m"))?;
+        Ok((c.get_args().map(|a| a.to_string_lossy().into()).collect(), input))
+    }
+
+    #[test]
+    fn a_batch_file_never_gets_a_line_break_as_an_argument() {
+        let (args, input) = sent("claude", "claude.cmd").unwrap();
+        assert_eq!(
+            (args.join(" "), input.as_deref()),
+            ("-p --no-session-persistence --model m".into(), Some("one\ntwo"))
+        );
+        let (args, input) = sent("codex", "codex.CMD").unwrap();
+        assert_eq!((args.last().unwrap().as_str(), input.as_deref()), ("-", Some("one\ntwo")));
+        assert_eq!(sent("gemini", "gemini.cmd").unwrap_err().code, "trial.oneLineOnly");
+        let (args, input) = sent("claude", "claude").unwrap();
+        assert_eq!((args[args.len() - 2..].join(" "), input), ("-- one\ntwo".into(), None));
+    }
 }

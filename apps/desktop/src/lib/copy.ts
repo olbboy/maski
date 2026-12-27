@@ -284,6 +284,7 @@ const ERROR: Record<string, [string, string?]> = {
   "trial.alreadyRunning": ["Lượt thử đang chạy"],
   "trial.noProgram": ["Không thấy lệnh của ADE này trên máy"],
   "trial.noPrompt": ["Cần nhập yêu cầu để thử"],
+  "trial.oneLineOnly": ["ADE này trên Windows chỉ nhận yêu cầu một dòng", "Viết yêu cầu thành một dòng rồi chạy lại."],
   "windows.symlinkDenied": ["Windows chưa cho tạo liên kết", "Bật Developer Mode rồi thử lại."],
 }
 export const codeText = (code: string) => ERROR[code]?.[0] ?? `Có lỗi (${code})`

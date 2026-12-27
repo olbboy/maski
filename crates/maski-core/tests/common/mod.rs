@@ -74,7 +74,11 @@ pub fn open(dir: &Path) -> Maski {
         path.extend(["/usr/bin", "/bin"].map(PathBuf::from));
     }
     let path = std::env::join_paths(path).unwrap().to_string_lossy().into_owned();
-    let env = Env { home: dir.join("home"), vars: [("PATH".to_string(), path)].into_iter().collect() };
+    let mut env = Env { home: dir.join("home"), vars: [("PATH".to_string(), path)].into_iter().collect() };
+    // Most Windows programs, Node among them, do not start without it.
+    if let Some(root) = std::env::var_os("SystemRoot") {
+        env.vars.insert("SystemRoot".into(), root.to_string_lossy().into());
+    }
     Maski::open(env, dir.join("data")).unwrap()
 }
 
