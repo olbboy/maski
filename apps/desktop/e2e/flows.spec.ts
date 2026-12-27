@@ -185,9 +185,12 @@ test("choosing the upstream side for every file accepts that version", async ({ 
 })
 
 test("a finished trial is no longer asked about", async ({ page, lived }) => {
+  // The agent waits to be let go, so the page is sure to see it running. It gives up by itself after 20 seconds.
+  lived.files.command("claude", `case "$1" in --version) echo "2.9.0 (stand-in)"; exit;; esac\nn=0\nwhile [ ! -e "${lived.dir}/go" ] && [ $n -lt 200 ]; do sleep 0.1; n=$((n+1)); done\necho xong`)
   await page.goto("/#/kho/viet-commit/thu")
   await page.getByRole("button", { name: "Chạy lại" }).click()
   await expect(page.getByRole("button", { name: "Dừng" })).toBeVisible()
+  lived.files.write("go", "")
   await expect(page.getByRole("button", { name: "Chạy lại" })).toBeVisible({ timeout: 15_000 })
   await lived.call("overview")
   let asked = 0
