@@ -35,17 +35,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
       - run: cargo fmt --all --check
-      - run: cargo test --workspace --exclude maski-desktop
-      - run: pnpm check
+      - run: cargo test --workspace --exclude maski-desktop --no-fail-fast
+      # Later steps still run after a failure, so one run reports everything.
+      - if: ${{ !cancelled() }}
+        run: pnpm check
       # The browser tests stand on fake agents written as shell scripts, so they run on macOS.
-      - if: runner.os == 'macOS'
+      - if: ${{ !cancelled() && runner.os == 'macOS' }}
         run: |
           pnpm --filter @maski/desktop exec playwright install chromium webkit
           cargo build -p maski-cli --features dev-server
           pnpm e2e
-      - run: pnpm --filter @maski/desktop tauri build
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - uses: actions/upload-artifact@v4
+      - if: ${{ !cancelled() }}
+        run: pnpm --filter @maski/desktop tauri build
+      - if: ${{ !cancelled() }}
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
           name: maski-${{ matrix.os }}
           path: |

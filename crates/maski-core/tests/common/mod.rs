@@ -44,7 +44,7 @@ impl Machine {
 
     /// Stores a ready release of `demo` whose SKILL.md has this body.
     pub fn release(&self, body: &str) -> Release {
-        let src = self.dir.path().join("src").join(body.replace(' ', "-"));
+        let src = self.dir.path().join("src").join(body.replace(|c: char| !c.is_alphanumeric(), "-"));
         self.write(&src.join("SKILL.md"), &skill("Use when testing", body));
         self.maski.import_folder("demo", &src, Origin::default(), ReleaseStatus::Ready).unwrap()
     }
@@ -76,6 +76,14 @@ pub fn open(dir: &Path) -> Maski {
     let path = std::env::join_paths(path).unwrap().to_string_lossy().into_owned();
     let env = Env { home: dir.join("home"), vars: [("PATH".to_string(), path)].into_iter().collect() };
     Maski::open(env, dir.join("data")).unwrap()
+}
+
+/// A link to a folder. The target is written with `/` and turned into what the system expects.
+pub fn link_folder(to: impl AsRef<Path>, at: &Path) {
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(to, at).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(to.as_ref().to_string_lossy().replace('/', "\\"), at).unwrap();
 }
 
 /// A local repository standing in for GitHub.

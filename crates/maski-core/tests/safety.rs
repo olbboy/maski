@@ -1,11 +1,11 @@
 //! Promises that must hold even with odd folders, bad timing or hostile content.
-#![cfg(unix)]
 mod common;
-use common::{Machine, Upstream, codes, open, read, skill};
+use common::{Machine, Upstream, codes, link_folder, open, read, skill};
 use maski_core::deploy::{Deployment, DeploymentState, Severity};
 use maski_core::library::ReleaseEdit;
 use maski_core::model::{Release, ReleaseStatus};
 use maski_core::trial::NewTrial;
+#[cfg(unix)]
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -36,6 +36,7 @@ fn a_skill_with_its_own_git_history_gets_it_back() {
     assert!(dir.join("drafts").is_dir());
 }
 
+#[cfg(unix)]
 #[test]
 fn rollback_restores_which_files_can_run() {
     let m = Machine::new();
@@ -78,6 +79,7 @@ fn an_edit_during_the_switch_is_never_lost() {
     assert_eq!(read(&m.home(".codex/skills/demo/SKILL.md")), text("one"));
 }
 
+#[cfg(unix)]
 #[test]
 fn links_from_a_repository_cannot_lead_outside() {
     let m = Machine::new();
@@ -158,7 +160,7 @@ fn one_plan_can_replace_a_link_and_what_it_points_to() {
     let m = Machine::new();
     m.write(&m.home(".agents/skills/demo/SKILL.md"), &text("old"));
     std::fs::create_dir_all(m.home(".claude/skills")).unwrap();
-    symlink("../../.agents/skills/demo", m.home(".claude/skills/demo")).unwrap();
+    link_folder("../../.agents/skills/demo", &m.home(".claude/skills/demo"));
     let r = m.release("new");
     m.deploy(&[m.change("shared", G, Some(&r)), m.change("claude", G, Some(&r))]).unwrap();
     assert_eq!(read(&m.home(".claude/skills/demo/SKILL.md")), text("new"));
@@ -169,7 +171,7 @@ fn one_plan_can_replace_a_link_and_what_it_points_to() {
 fn two_names_for_one_folder_are_noticed() {
     let m = Machine::new();
     std::fs::create_dir_all(m.home(".agents/skills")).unwrap();
-    symlink("../.agents/skills", m.home(".claude/skills")).unwrap();
+    link_folder("../.agents/skills", &m.home(".claude/skills"));
     let r = m.release("new");
     let plan = m.maski.plan(&[m.change("shared", G, Some(&r)), m.change("claude", G, Some(&r))]).unwrap();
     assert!(plan.blocked && codes(&plan).contains(&"sameFolderTwice"));
@@ -181,13 +183,14 @@ fn a_project_folder_that_leads_elsewhere_is_called_out() {
     let outside = m.home(".claude/skills");
     std::fs::create_dir_all(&outside).unwrap();
     std::fs::create_dir_all(m.site(".claude")).unwrap();
-    symlink(&outside, m.site(".claude/skills")).unwrap();
+    link_folder(&outside, &m.site(".claude/skills"));
     let r = m.release("new");
     m.tested(&r, "claude");
     let plan = m.maski.plan(&[m.change("claude", &m.project, Some(&r))]).unwrap();
     let n = plan.items[0].notices.iter().find(|n| n.code == "outsideProject").expect("a notice");
     assert_eq!(n.severity, Severity::Confirm);
-    assert!(n.params[0].ends_with("home/.claude/skills"), "{:?}", n.params);
+    assert!(Path::new(&n.params[0]).ends_with("home/.claude/skills"), "{:?}", n.params);
+    assert!(!n.params[0].starts_with(r"\\?"), "{:?}", n.params);
 }
 
 #[test]
@@ -269,6 +272,7 @@ fn a_refused_address_is_not_repeated_back() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn rollback_keeps_private_files_private() {
     let m = Machine::new();

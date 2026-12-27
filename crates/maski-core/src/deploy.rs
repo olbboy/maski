@@ -10,7 +10,7 @@ use crate::folders::{
     sync_dir,
 };
 use crate::journal::state_text;
-use crate::library::Maski;
+use crate::library::{Maski, simplify};
 use crate::lint::LintLevel;
 use crate::model::*;
 use crate::risk;
@@ -196,7 +196,7 @@ impl Maski {
             if let Some(p) = project.filter(|p| p.exists)
                 && !real.starts_with(real_path(Path::new(&p.path)))
             {
-                notices.push(notice("outsideProject", Severity::Confirm, &[&real.to_string_lossy()]));
+                notices.push(notice("outsideProject", Severity::Confirm, &[&simplify(&real)]));
             }
             let live = read_live(&path);
             let known = match &live.digest {

@@ -4,7 +4,7 @@ use crate::error::{At, Error, Result};
 use crate::library::Maski;
 use serde::{Deserialize, Serialize};
 use similar::{ChangeTag, TextDiff};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use ts_rs::TS;
 
 const MAX_TEXT: u64 = 1024 * 1024;
@@ -76,7 +76,7 @@ impl Maski {
             (Some(id), None) => Ok(Content { files: self.db().release(id)?.files, root: None }),
             (None, Some(path)) => {
                 // Only folders the scan found: this must not become a way to read any file on disk.
-                if !self.inventory()?.placements.iter().any(|p| p.path == *path) {
+                if !self.inventory()?.placements.iter().any(|p| Path::new(&p.path) == Path::new(path)) {
                     return Err(Error::new("content.notScanned", path));
                 }
                 let b = bundle::read(path.as_ref(), Limits::default(), None)?;

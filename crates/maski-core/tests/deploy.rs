@@ -122,7 +122,6 @@ fn a_copy_the_agent_would_ignore_is_called_out() {
     assert_eq!(codes(&plan), ["shadowedBy"]);
 }
 
-#[cfg(unix)]
 #[test]
 fn a_linked_folder_is_replaced_without_touching_what_it_points_to() {
     let m = Machine::new();
@@ -130,13 +129,13 @@ fn a_linked_folder_is_replaced_without_touching_what_it_points_to() {
     let shared = m.home(".agents/skills/demo");
     m.write(&shared.join("SKILL.md"), &skill("Use when testing", "shared copy"));
     std::fs::create_dir_all(m.home(".claude/skills")).unwrap();
-    std::os::unix::fs::symlink("../../.agents/skills/demo", m.home(".claude/skills/demo")).unwrap();
+    common::link_folder("../../.agents/skills/demo", &m.home(".claude/skills/demo"));
     let d = m.deploy(&[m.change("claude", G, Some(&one))]).unwrap();
     assert_eq!(read(&m.home(".claude/skills/demo/SKILL.md")), skill("Use when testing", "one"));
     assert_eq!(read(&shared.join("SKILL.md")), skill("Use when testing", "shared copy"));
     m.maski.rollback(&d.id, None).unwrap();
     let link = std::fs::read_link(m.home(".claude/skills/demo")).unwrap();
-    assert_eq!(link.to_str(), Some("../../.agents/skills/demo"));
+    assert_eq!(link, std::path::Path::new("../../.agents/skills/demo"));
 }
 
 #[test]
@@ -152,20 +151,30 @@ fn generated_content_is_put_back_by_rollback() {
     assert_eq!(tree(&m.home(".claude/skills")), before);
 }
 
-#[cfg(unix)]
 #[test]
 fn a_failure_halfway_puts_every_folder_back() {
-    use std::os::unix::fs::PermissionsExt;
     let m = Machine::new();
     let (one, two) = (m.release("one"), m.release("two"));
     m.deploy(&[m.change("claude", G, Some(&one)), m.change("codex", G, Some(&one))]).unwrap();
     let before = tree(m.dir.path().join("home").as_path());
+    let both = [m.change("claude", G, Some(&two)), m.change("codex", G, Some(&two))];
     // The second folder cannot be renamed out of a read-only parent.
-    let locked = m.home(".codex/skills");
-    let mode = |m| std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(m)).unwrap();
-    mode(0o555);
-    let result = m.deploy(&[m.change("claude", G, Some(&two)), m.change("codex", G, Some(&two))]);
-    mode(0o755);
+    #[cfg(unix)]
+    let result = {
+        use std::os::unix::fs::PermissionsExt;
+        let locked = m.home(".codex/skills");
+        let mode = |m| std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(m)).unwrap();
+        mode(0o555);
+        let result = m.deploy(&both);
+        mode(0o755);
+        result
+    };
+    // Windows refuses to move a folder while a program holds a file in it.
+    #[cfg(windows)]
+    let result = {
+        let _held = std::fs::File::open(m.home(".codex/skills/demo/SKILL.md")).unwrap();
+        m.deploy(&both)
+    };
     assert_eq!(result.unwrap_err().code, "io.denied");
     assert_eq!(tree(m.dir.path().join("home").as_path()), before);
     assert_eq!(m.maski.deployments().unwrap()[0].state, DeploymentState::Reversed);

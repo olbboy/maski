@@ -345,7 +345,7 @@ pub fn check_skill_name(name: &str) -> Result<()> {
 }
 
 /// Windows canonical paths carry a `\\?\` prefix that other programs do not expect.
-fn simplify(path: &Path) -> String {
+pub(crate) fn simplify(path: &Path) -> String {
     let s = path.to_string_lossy();
     s.strip_prefix(r"\\?\").filter(|r| !r.starts_with("UNC")).unwrap_or(&s).to_string()
 }
