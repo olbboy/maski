@@ -18,9 +18,6 @@ tauri-plugin-opener = "2.7"
 tauri-plugin-single-instance = "2.5"
 tauri-plugin-window-state = "2.5"
 
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
-
 [features]
 # Lets the release app load its files from the bundle instead of the dev server.
 custom-protocol = ["tauri/custom-protocol"]
