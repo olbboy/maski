@@ -21,6 +21,34 @@ async fn core(method: String, params: Value) -> Result<Value> {
     tauri::async_runtime::spawn_blocking(work).await.map_err(|e| Error::new("app.crashed", e.to_string()))?
 }
 
+/// Gives the window its large icon. Tauri only sets the small one, and the taskbar then falls back to what
+/// Windows remembers for this path, which after an upgrade is the previous version's icon.
+#[cfg(windows)]
+fn set_taskbar_icon(window: &tauri::WebviewWindow) {
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetSystemMetrics, ICON_BIG, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW, SM_CXICON, SendMessageW, WM_SETICON,
+    };
+    /// Where Tauri's build puts icon.ico inside the program.
+    const APP_ICON: usize = 32512;
+    let Ok(hwnd) = window.hwnd() else { return };
+    // SAFETY: the handle is this process's open window, and the icon is kept for as long as the process runs.
+    unsafe {
+        let size = GetSystemMetrics(SM_CXICON);
+        let icon = LoadImageW(
+            GetModuleHandleW(std::ptr::null()),
+            APP_ICON as *const u16,
+            IMAGE_ICON,
+            size,
+            size,
+            LR_DEFAULTCOLOR,
+        );
+        if !icon.is_null() {
+            SendMessageW(hwnd.0, WM_SETICON, ICON_BIG as usize, icon as isize);
+        }
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         // First, so a second start only brings the open window forward.
@@ -34,6 +62,13 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![core])
+        .setup(|_app| {
+            #[cfg(windows)]
+            if let Some(w) = _app.get_webview_window("main") {
+                set_taskbar_icon(&w);
+            }
+            Ok(())
+        })
         .build(tauri::generate_context!())
         .expect("the window could not be opened")
         .run(|_, event| {
