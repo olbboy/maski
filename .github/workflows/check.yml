@@ -56,6 +56,9 @@ jobs:
         run: pnpm --filter @maski/desktop tauri build
       - if: ${{ !cancelled() && matrix.part == 'package' }}
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      # Without a valid seal, macOS calls a downloaded app damaged instead of asking about it.
+      - if: matrix.part == 'package' && runner.os == 'macOS'
+        run: codesign --verify --deep --strict --verbose=2 target/release/bundle/macos/Maski.app
       - if: matrix.part == 'package' && runner.os == 'Windows'
         shell: pwsh
         run: ./.github/try-installed-app.ps1 (Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1).FullName
