@@ -1,24 +1,8 @@
 import { animate } from "motion"
-import { memo, useEffect, useRef, useState } from "react"
-import { FACES, face } from "@/lib/mask"
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { face } from "@/lib/mask"
+import { CELL, drawMask, loadMasks } from "@/lib/mask-paint"
 import { cn } from "@/lib/utils"
-
-const MIRROR = "matrix(-1 0 0 1 64 0)"
-
-/** Clip shapes shared by every mask on the page. Rendered once. */
-export function MaskDefs() {
-  return (
-    <svg aria-hidden width="0" height="0" className="absolute">
-      <defs>
-        {FACES.map((d, i) => (
-          <clipPath key={d} id={`face-${i}`}>
-            <path d={d} />
-          </clipPath>
-        ))}
-      </defs>
-    </svg>
-  )
-}
 
 type Props = {
   digest?: string | null
@@ -28,52 +12,23 @@ type Props = {
   className?: string
 }
 
-export const Mask = memo(function Mask({ digest, bare, size = 32, className }: Props) {
-  const f = face(digest ?? "")
-  const p = f.palette
-  const small = size < 26
-  const half = bare ? (
-    <>
-      <path d={f.brow} fill="var(--hollow)" />
-      <path d={f.socket} fill="var(--carve)" />
-      {!small && <path d={f.cheek} fill="none" stroke="var(--hollow)" strokeWidth="1.3" />}
-      {!small && <path d={f.nose} fill="var(--hollow)" />}
-      <path d={f.mouth} fill="var(--carve)" />
-    </>
-  ) : (
-    <>
-      {f.crown && <path d={f.crown} fill={p.second} />}
-      <path d={f.cheek} fill={p.second} />
-      <path d={f.socket} fill={p.socket} stroke={p.line} strokeWidth={small ? 2.6 : 1.6} />
-      <circle cx="46" cy="38" r={small ? 4 : 3.1} fill={p.line} />
-      <path d={f.brow} fill={p.line} />
-      {!small && <path d={f.nose} fill={p.line} opacity=".9" />}
-      {f.mark && <path d={f.mark} fill={p.accent} />}
-      <path d={f.mouth} fill={p.line} />
-      {f.teeth && !small && <path d="M32 61.2H38V63.8H32Z" fill={p.socket} />}
-    </>
-  )
-  return (
-    <svg
-      aria-hidden
-      viewBox="3 1 58 75"
-      width={(size * 58) / 75}
-      height={size}
-      className={cn("shrink-0 overflow-visible", className)}
-    >
-      <g clipPath={`url(#face-${f.shape})`}>
-        <path d={FACES[f.shape]} fill={bare ? "var(--wood)" : p.base} />
-        {half}
-        <g transform={MIRROR}>{half}</g>
-      </g>
-      <path
-        d={FACES[f.shape]}
-        fill="none"
-        stroke={bare ? "var(--carve)" : "var(--mask-edge)"}
-        strokeWidth={1.4}
-      />
-    </svg>
-  )
+/** The mask of one content, painted from its digest. `size` is the height. */
+export const Mask = memo(function Mask({ digest, bare = false, size = 32, className }: Props) {
+  const box = useRef<HTMLCanvasElement>(null)
+  const width = Math.round((size * CELL.w) / CELL.h)
+  useLayoutEffect(() => {
+    let gone = false
+    const draw = () => {
+      if (gone || !box.current) return true
+      const scale = Math.min(window.devicePixelRatio || 1, CELL.h / size)
+      return drawMask(box.current, face(digest ?? ""), bare, Math.round(width * scale), Math.round(size * scale))
+    }
+    if (!draw()) loadMasks().then(draw)
+    return () => {
+      gone = true
+    }
+  }, [digest, bare, size, width])
+  return <canvas ref={box} aria-hidden className={cn("shrink-0", className)} style={{ width, height: size }} />
 })
 
 /** Changes faces with one fast turn, the way a performer swaps masks. */

@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { ActivityIcon, EllipsisIcon, GitPullRequestArrowIcon, Grid3x3Icon, HistoryIcon, HouseIcon, LibraryIcon, RefreshCwIcon, SearchIcon, SettingsIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
+import logo from "@/assets/logo.webp"
 import { CommandPalette } from "@/components/command-palette"
-import { Mask } from "@/components/mask"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { core, inApp } from "@/lib/core"
@@ -21,8 +21,6 @@ const NAV = [
 ] as const
 
 const isMac = navigator.platform.startsWith("Mac")
-/** Digest whose face is the app's own mark. */
-export const LOGO = "0001020300040001020001ff"
 
 export function AppShell({ children }: { children: ReactNode }) {
   const page = useRoute()[0] ?? ""
@@ -97,7 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </button>
       <header data-tauri-drag-region className={cn("hidden w-56 shrink-0 flex-col border-r bg-sidebar px-3 pb-3 md:flex", inApp && isMac ? "pt-11" : "pt-5")}>
         <div data-tauri-drag-region className="mb-5 flex items-center gap-2.5 px-2.5">
-          <Mask digest={LOGO} size={26} />
+          <img src={logo} alt="" className="h-7 w-auto" />
           <span className="title text-lg">Maski</span>
         </div>
         <Button variant="outline" className="mb-4 w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground" onClick={() => setPalette(true)}>
@@ -116,7 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <header data-tauri-drag-region className={cn("flex h-13 shrink-0 items-center gap-2.5 border-b bg-sidebar pr-2 md:hidden", inApp && isMac ? "pl-22" : "pl-4")}>
-        <Mask digest={LOGO} size={24} />
+        <img src={logo} alt="" className="h-6.5 w-auto" />
         <span className="title flex-1 text-base">Maski</span>
         <Button variant="ghost" size="icon" aria-label="Quét lại máy" disabled={scan.isPending} onClick={() => scan.mutate({})}>
           <RefreshCwIcon className={cn(scan.isPending && "animate-spin")} />

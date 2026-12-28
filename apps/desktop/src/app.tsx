@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react"
 import { AppShell } from "@/components/app-shell"
 import { DeployProvider } from "@/components/deploy-sheet"
-import { MaskDefs } from "@/components/mask"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useRoute } from "@/lib/router"
@@ -37,7 +36,6 @@ function Screen() {
 export function App() {
   return (
     <TooltipProvider delay={350}>
-      <MaskDefs />
       <DeployProvider>
         <AppShell>
           <Suspense fallback={null}>

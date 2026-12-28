@@ -40,7 +40,7 @@ export function SkillView({ name, tab }: { name: string; tab?: string }) {
         <ArrowLeftIcon aria-hidden className="size-4" /> Kho skill
       </a>
       <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 sm:flex sm:items-start sm:gap-6">
-        <TurningMask digest={row.latest?.digest ?? row.variants[0]?.digest} bare={!kept} size={112} className="self-start max-sm:[&_svg]:h-20 max-sm:[&_svg]:w-auto" />
+        <TurningMask digest={row.latest?.digest ?? row.variants[0]?.digest} bare={!kept} size={112} className="self-start max-sm:[&_canvas]:h-20! max-sm:[&_canvas]:w-auto!" />
         <h1 className="title text-[1.5rem] break-words sm:hidden">{row.name}</h1>
         <div className="col-span-2 min-w-0 flex-1">
           <h1 className="title mb-2 hidden text-[1.875rem] break-words sm:block">{row.name}</h1>

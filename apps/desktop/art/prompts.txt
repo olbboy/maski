@@ -1,0 +1,42 @@
+Pictures drawn with the image tool of Antigravity (gemini-nano-banana-3) on 2026-12-28. a2 was the style reference of every mask; an earlier half-and-half draft was the reference of the icon.
+
+== a2 ==
+A single theatrical mask inspired by Vietnamese tuồng (hát bội) face painting, front view, perfectly symmetrical, centered, filling 80% of the frame, on a plain pure white background with no shadow. Modern premium icon illustration: smooth simplified sculptural volumes, soft gradients, fine rim light, very clean shapes that stay readable at 24 pixels. Large confident brow strokes that sweep up like flames, narrow almond eyes, small refined nose, small closed mouth. Four colours only: deep emerald ground, ink black brows, ivory cheeks, warm gold forehead mark. Refined and charming, not scary, not cartoonish. No text, no hair, no ribbons, no stand.
+
+== shared by m01 to m24 ==
+A single theatrical mask inspired by Vietnamese tuồng (hát bội) face painting, in exactly the same rendering style, camera, size, face position and face proportions as the reference image: smooth simplified sculptural volumes, soft gradients, front view, perfectly symmetrical, centered, plain pure white background, no shadow.
+The colours are a strict technical key, use only these: the ground of the whole face, nose and lips is emerald green; the painted pattern is vivid orange; brows and outlines around the eyes are ink black; the eyeballs are pure white with a black iris. No ivory, no gold, no other colour.
+The centre of the forehead between and above the brows is left as plain empty green, with no emblem there.
+Large bold shapes with crisp edges that stay readable at 24 pixels. Dignified, not scary, not cartoonish. No text, no hair, no ribbons, no stand.
+
+m01: tall oval. Brows: black, sweeping up like flames with three tongues. Pattern: broad orange wings across the cheeks that curl under the eyes.
+m02: broad with a strong square jaw. Brows: black, thick and nearly straight like two swords. Pattern: two wide orange vertical bands running from the temples down past the mouth to the jaw.
+m03: heart shaped with a narrow chin. Brows: black, thin high round arches. Pattern: one large orange round disc on each cheek and an orange chin.
+m04: tall oval. Brows: black, ending in a spiral curl at the temples. Pattern: orange butterfly wings around both eyes, reaching the temples.
+m05: tall oval. Brows: black, thick and nearly straight like two swords. Pattern: one wide horizontal orange band across the eyes from edge to edge, like a sash.
+m06: broad with a strong square jaw. Brows: black, short and very thick, like brush dabs. Pattern: the whole lower half of the face below the nose painted orange with a wavy upper edge.
+m07: heart shaped with a narrow chin. Brows: black, forked in two like swallow tails. Pattern: three orange tiger stripes on each cheek, pointing at the nose.
+m08: tall oval. Brows: black, thin high round arches. Pattern: an orange crescent moon on each cheek opening outward.
+m09: broad with a strong square jaw. Brows: black, feathered like bird wings. Pattern: orange flames rising from the jaw over both cheeks.
+m10: heart shaped with a narrow chin. Brows: black, sweeping up like flames with three tongues. Pattern: the outer edge of the face framed all around by a thick orange scalloped border.
+m11: tall oval. Brows: black, ending in a spiral curl at the temples. Pattern: large orange cloud scrolls on both cheeks.
+m12: broad with a strong square jaw. Brows: black, long, falling at the outer ends like willow leaves. Pattern: an orange stripe down the ridge of the nose that widens over the lips and chin.
+m13: heart shaped with a narrow chin. Brows: black, thick and nearly straight like two swords. Pattern: orange fish scale rows covering the cheeks.
+m14: tall oval. Brows: black, short and very thick, like brush dabs. Pattern: large orange lotus petals growing from the chin up to the cheeks.
+m15: broad with a strong square jaw. Brows: black, forked in two like swallow tails. Pattern: the upper half of the face above the eyes painted orange with a curved lower edge, forehead centre still green.
+m16: heart shaped with a narrow chin. Brows: black, thin high round arches. Pattern: two orange lightning zigzags from temple to jaw.
+m17: tall oval. Brows: black, feathered like bird wings. Pattern: orange wave crests rolling along the jaw.
+m18: broad with a strong square jaw. Brows: black, sweeping up like flames with three tongues. Pattern: orange circles around both eyes like an owl.
+m19: heart shaped with a narrow chin. Brows: black, ending in a spiral curl at the temples. Pattern: one orange teardrop below each eye, long, reaching the jaw.
+m20: tall oval. Brows: black, long, falling at the outer ends like willow leaves. Pattern: orange leaf shapes fanning out from the nose.
+m21: broad with a strong square jaw. Brows: black, thick and nearly straight like two swords. Pattern: an orange moustache shape that sweeps from under the nose to the temples.
+m22: heart shaped with a narrow chin. Brows: black, short and very thick, like brush dabs. Pattern: orange diagonal slashes, two on each cheek, falling to the chin.
+m23: tall oval. Brows: black, forked in two like swallow tails. Pattern: orange triangles pointing inward from both sides of the face.
+m24: broad with a strong square jaw. Brows: black, thin high round arches. Pattern: orange spiral shells filling both cheeks.
+
+== marks ==
+A sheet of nine small forehead emblems for theatrical masks, arranged in an exact 3 by 3 grid with wide equal spacing, each emblem centered in its cell and about half the cell wide, on a plain pure white background, no lines between cells, no shadow. Every emblem is one simple solid sculpted shape in vivid pure orange with a soft gradient, symmetrical left to right, upright, bold enough to read at 24 pixels. The nine shapes: a flame with three tongues; a full round sun disc; a crescent moon lying on its back with the points up; a vertical diamond; a lotus bud with three petals; a drop; a cloud scroll with two curls; three vertical bars, the middle one tallest; a five petal plum blossom. No text, no crosses.
+
+== icon ==
+One theatrical mask inspired by Vietnamese tuồng face painting, the same idea and rendering style as the reference image, front view, symmetrical face shape, centered, filling 88% of the height, on a plain pure white background with no shadow. A clean straight vertical line down the exact middle splits it: the left half is bare pale carved wood, unpainted, smooth with a few soft grain lines; the right half is glossy lacquer in vivid cinnabar red with one large black flame brow, one bold ivory sweep under the eye and one half of a gold flame at the middle of the forehead touching the split line. The eye openings are solid dark ink. Premium modern app icon illustration, smooth sculptural volumes, few large shapes, high contrast, readable at 16 pixels. No text, no hair, no ribbons.
+Heart shaped face with upper corners like a carved stage mask; the brow has three flame tongues that reach the edge of the mask.

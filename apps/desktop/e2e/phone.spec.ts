@@ -45,3 +45,21 @@ test("the board shows masks next to the names without scrolling sideways", async
   await expect(page.getByRole("columnheader", { name: "Claude Code" })).toBeInViewport({ ratio: 0.95 })
   await expect(page.getByRole("columnheader", { name: "Codex" })).toBeInViewport({ ratio: 0.95 })
 })
+
+test("every mask is painted, and two contents of one skill get two faces", async ({ page, lived }) => {
+  void lived
+  await page.goto("/#/kho/viet-commit/ban")
+  const masks = page.getByRole("listitem").locator("canvas")
+  await expect(masks.first()).toBeVisible()
+  await expect
+    .poll(() =>
+      masks.evaluateAll((all) => {
+        const faces = (all as HTMLCanvasElement[]).map((c) => {
+          const { data } = (c.getContext("2d") as CanvasRenderingContext2D).getImageData(0, 0, c.width, c.height)
+          return data.some((v) => v > 0) ? c.toDataURL() : ""
+        })
+        return !faces.includes("") && new Set(faces).size > 1
+      }),
+    )
+    .toBe(true)
+})
