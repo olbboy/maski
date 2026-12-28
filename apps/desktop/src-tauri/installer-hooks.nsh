@@ -2,6 +2,7 @@
 
 ; 1.0.0 had another icon. Rewriting its shortcut keeps the remembered one, a new shortcut does not. Only these
 ; versions can still show it, and later upgrades leave the shortcut alone in case the user pinned it.
+; Known gap: the desktop shortcut still shows the old icon after such an upgrade.
 !macro NSIS_HOOK_PREINSTALL
   ReadRegStr $0 SHCTX "${UNINSTKEY}" "DisplayVersion"
   ${If} $0 == "1.0.0"
