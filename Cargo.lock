@@ -2045,7 +2045,7 @@ dependencies = [
 
 [[package]]
 name = "maski-cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "clap",
  "maski-core",
@@ -2055,7 +2055,7 @@ dependencies = [
 
 [[package]]
 name = "maski-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "diffy",
  "dirs",
@@ -2081,7 +2081,7 @@ dependencies = [
 
 [[package]]
 name = "maski-desktop"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "maski-core",
  "serde_json",

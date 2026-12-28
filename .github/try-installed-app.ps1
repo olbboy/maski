@@ -36,9 +36,15 @@ $box = New-Object Native.Window+Box
 [void][Native.Window]::GetWindowRect($run.MainWindowHandle, [ref]$box)
 $free = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
-[System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
-$image.Save((Join-Path (Get-Location) $Picture))
+function Save-Screen($name) {
+  $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+  [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+  $image.Save((Join-Path (Get-Location) $name))
+}
+Save-Screen $Picture
+# On a machine that has just compiled the app, the taskbar can show a stand-in icon at first.
+Start-Sleep 30
+Save-Screen ($Picture -replace "\.png$", "-later.png")
 
 "window: '$($run.MainWindowTitle)' $($box.Left),$($box.Top) to $($box.Right),$($box.Bottom) in $($free.Right)x$($free.Bottom), files scanned: $found, program: $($app.Name)"
 Stop-Process $run
